@@ -514,8 +514,8 @@ const about = {
     <div class="grid2">
       <div>
         ${kick("Our story")}
-        <h1 style="font-size:clamp(44px,6.5vw,88px)">Built for <span class="grad">Maria.</span></h1>
-        <p class="lead" style="margin-top:18px">Maria gave birth last week. Throughout her pregnancy she dealt with the daily challenge of managing nausea, getting the right nutrients and staying hydrated. Carry is our answer: a prenatal drink mix that's easy to take and cheap enough to keep taking.</p>
+        <h1 style="font-size:clamp(44px,6.5vw,88px)">Built for mothers like <span class="grad">Maria.</span></h1>
+        <p class="lead" style="margin-top:18px">Maria gave birth last week. Throughout her pregnancy she dealt with the daily challenge of managing nausea, getting the right nutrients and staying hydrated. Carry is our answer: a prenatal drink mix that's easy to stomach and cheap enough to keep taking.</p>
       </div>
       <div class="photo rv" style="aspect-ratio:4/3.2"><img src="assets/img/baby-basket.jpg" alt="A newborn sleeping in a woven basket" /></div>
     </div>
