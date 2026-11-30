@@ -54,7 +54,7 @@ const home = {
   <section class="wrap">
     ${kick("The daily ritual")}
     <h2 class="rv">Tear. Pour. Shake. <em class="serif">Sip.</em></h2>
-    <p class="lead rv d1" style="margin-top:18px">No pill to swallow. Hover over each step.</p>
+    <p class="lead rv d1" style="margin-top:18px">No more hard pills to swallow. Hover over each step.</p>
     <div class="ritual">
       ${[
         ["01", "Tear", `<svg viewBox="0 0 200 120" class="anim"><rect x="80" y="30" width="40" height="84" rx="5" fill="#B7BDF0"/><g class="tear"><rect x="80" y="10" width="40" height="18" rx="4" fill="#FFA3B6"/></g><path d="M80 30l5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4" stroke="#1F2A5C" stroke-width="2" fill="none"/></svg>`, "Rip the top off one stick."],
@@ -82,7 +82,7 @@ const home = {
     <div class="grid2">
       <div>
         ${kick("How it stays cheap")}
-        <h2 class="rv">Brands pay for the box, <em class="serif">so you don't.</em></h2>
+        <h2 class="rv">Brands help pay for the box, <em class="serif">so you pay less.</em></h2>
         <p class="lead rv d1" style="margin:20px 0 28px">Every box carries an ad from a sponsor that wants to reach expecting parents: baby gear, registries, retailers. Their money keeps your price low. We screen every sponsor.</p>
         <a class="btn btn-ghost rv d2" href="#/cheap">See the math</a>
       </div>
@@ -312,7 +312,6 @@ const science = {
   <section class="wrap" style="padding-top:60px">
     ${kick("The science")}
     <h1 style="font-size:clamp(44px,7vw,96px)">Why a <span class="grad">drink</span>, and why these nutrients.</h1>
-    <p class="lead" style="margin-top:18px">Every number on this site has a source. If we couldn't source it, it isn't here.</p>
   </section>
   <section class="wrap" style="padding-top:0">
     <div class="compare card">
@@ -446,15 +445,17 @@ const cheap = {
   <section class="wrap" style="padding-top:60px">
     ${kick("How we're cheap")}
     <h1 style="font-size:clamp(44px,7vw,96px)">A $15 box, <em class="serif">paid for twice.</em></h1>
-    <p class="lead" style="margin-top:18px">You pay part of the cost. A sponsor pays the rest to be on the box. Move the sliders to see how one box adds up. Every number here is a planning estimate ${est}.</p>
+    <p class="lead" style="margin-top:18px">You pay part of the cost. A sponsor pays the rest to be on the box. The box costs the same to make either way: move the two sliders to see how you and a sponsor split it. Every number here is a planning estimate ${est}.</p>
     <div class="calc">
       <div class="card pad">
         ${slider("price", "You pay per box", 5, 30, 1, 15)}
         ${slider("spon", "Sponsor pays per box", 0, 40, 1, 22)}
-        ${slider("cogs", "Cost to make a box", 2, 12, 0.5, 5.5)}
-        ${slider("ship", "Shipping and fulfillment", 0, 10, 0.5, 4)}
-        ${slider("cac", "Marketing per box", 0, 15, 0.5, 5)}
-        <p class="fine">Making the box ($5.50) and sponsor revenue (~$22) come from our pitch. Shipping and marketing are illustrative assumptions the pitch hasn't priced yet. Payment fees are set at 3%, and 10% of revenue goes to postpartum depression research.</p>
+        <div class="muted" style="font-weight:600;margin:6px 0 8px">What those two payments cover, per box</div>
+        <div class="sum-row"><span>Making the box</span><span>$5.50</span></div>
+        <div class="sum-row"><span>Shipping and fulfillment</span><span>$4</span></div>
+        <div class="sum-row"><span>Marketing</span><span>$5</span></div>
+        <div class="sum-row"><span>Payment fees (3%) + 10% give-back</span><span id="feesT"></span></div>
+        <p class="fine" style="margin-top:10px">Making the box ($5.50) and sponsor revenue (~$22) come from our pitch. Shipping and marketing are illustrative assumptions the pitch hasn't priced yet. 10% of revenue goes to postpartum depression research.</p>
       </div>
       <div class="card pad">
         <div class="bars">
@@ -476,12 +477,13 @@ const cheap = {
   </section>
   <section class="wrap">
     <div class="grid3">
-      ${[["coin", "Ads, not markups", "Sponsors cover most of the cost, so we don't need a premium price to stay in business."], ["box", "Lean packaging", "Paper box, foil sticks, no plastic tub, no scoop."], ["heart", "Give-back built in", "10% to postpartum depression research comes out of revenue, not out of what's left over."]].map(([k, h, p], i) => `<div class="card pad rv d${i + 1} tilt"><div class="ico" style="width:54px;height:54px;border-radius:16px;background:var(--grad);display:grid;place-items:center;margin-bottom:14px">${icon(k)}</div><h3>${h}</h3><p class="muted" style="margin-top:8px">${p}</p></div>`).join("")}
+      ${[["coin", "Ads, not markups", "Sponsors cover most of the cost, so we don't need a premium price to stay in business."], ["box", "Lean, travel-friendly packaging", "Paper box and slim foil sticks that slip into a purse, bag or diaper bag. No plastic tub, no scoop."], ["heart", "Give-back built in", "10% to postpartum depression research comes out of revenue, not out of what's left over."]].map(([k, h, p], i) => `<div class="card pad rv d${i + 1} tilt"><div class="ico" style="width:54px;height:54px;border-radius:16px;background:var(--grad);display:grid;place-items:center;margin-bottom:14px">${icon(k)}</div><h3>${h}</h3><p class="muted" style="margin-top:8px">${p}</p></div>`).join("")}
     </div>
     <p class="fine" style="margin-top:18px">Honest caveat: sponsor revenue per box is our least-tested number. It depends on signing sponsors and renewing them. We'll update this page as real quotes come in.</p>
   </section>`,
   mount(el) {
-    const v = (k) => +el.querySelector("#s-" + k).value;
+    const COST = { cogs: 5.5, ship: 4, cac: 5 };   // fixed planning estimates; only the two payers move
+    const v = (k) => (k in COST ? COST[k] : +el.querySelector("#s-" + k).value);
     const seg = (parts, max) => parts.map(([val, c, t]) => `<i style="flex-grow:${Math.max(val, 0.0001)};background:${c}" title="${t}: ${money(val)}">${val / max > 0.12 ? t : ""}</i>`).join("") + `<i style="flex-grow:${Math.max(0.0001, max - parts.reduce((s, p) => s + p[0], 0))};background:transparent"></i>`;
     const update = () => {
       el.querySelectorAll("input[type=range]").forEach((r) => { r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%"); el.querySelector(`output[for=${r.id}]`).textContent = money(+r.value); });
@@ -489,6 +491,7 @@ const cheap = {
       const out = v("cogs") + v("ship") + v("cac") + fees, left = rev - out, max = Math.max(rev, out, 1);
       el.querySelector("#inBar").innerHTML = seg([[price, "#FFA3B6", "You"], [spon, "#8DCCF3", "Sponsor"]], max);
       el.querySelector("#outBar").innerHTML = seg([[v("cogs"), "#B7BDF0", "Making"], [v("ship"), "#F4C7A1", "Shipping"], [v("cac"), "#C9E4D4", "Marketing"], [fees, "#E9D5F5", "Fees + give-back"]], max);
+      el.querySelector("#feesT").textContent = money(Math.round(fees * 100) / 100);
       el.querySelector("#inT").textContent = money(rev); el.querySelector("#outT").textContent = money(out);
       const m = el.querySelector("#margin"); m.textContent = (left < 0 ? "−" : "") + money(Math.abs(left)); m.style.color = left < 0 ? "#B83466" : "#1F2A5C";
       const breakEven = (v("cogs") + v("ship") + v("cac") - 0.9 * spon) / 0.87;   // left = 0.87·price + 0.9·sponsor − costs
