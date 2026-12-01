@@ -201,7 +201,7 @@ const checkout = {
         <div style="margin-top:14px">
           <div class="sum-row"><span>Subtotal</span><span>${money(t.sub)}</span></div>
           <div class="sum-row"><span>Shipping</span><span>${t.ship ? money(t.ship) : "Free"}</span></div>
-          <div class="sum-row"><span>Sponsors chipped in</span><span style="color:var(--rose-d)">about $22 a box ${est}</span></div>
+          <div class="sum-row"><span>Sponsors chipped in</span><span style="color:var(--rose-d)">about $10–14 a box ${est}</span></div>
           <div class="sum-row total"><span>Total</span><span>${money(t.total)}</span></div>
           ${t.hasSub ? `<p class="fine">Subscription renews every 30 days at ${money(PLANS.sub.price)}. Cancel anytime.</p>` : ""}
         </div>
@@ -447,13 +447,13 @@ const cheap = {
     <div class="calc">
       <div class="card pad">
         ${slider("price", "You pay per box", 5, 30, 1, 15)}
-        ${slider("spon", "Sponsor pays per box", 0, 40, 1, 22)}
+        ${slider("spon", "Sponsor pays per box", 0, 25, 0.5, 14)}
         <div class="muted" style="font-weight:600;margin:6px 0 8px">What those two payments cover, per box</div>
-        <div class="sum-row"><span>Making the box</span><span>$5.50</span></div>
-        <div class="sum-row"><span>Shipping and fulfillment</span><span>$4</span></div>
-        <div class="sum-row"><span>Marketing</span><span>$5</span></div>
+        <div class="sum-row"><span>Making the box (30 sticks + printed box)</span><span>$7.60</span></div>
+        <div class="sum-row"><span>Shipping + packing (shipped 3 boxes at a time)</span><span>$4.85</span></div>
+        <div class="sum-row"><span>Marketing (winning a customer)</span><span>$5</span></div>
         <div class="sum-row"><span>Payment fees (3%) + 10% give-back</span><span id="feesT"></span></div>
-        <p class="fine" style="margin-top:10px">Making the box ($5.50) and sponsor revenue (~$22) come from our pitch. Shipping and marketing are illustrative assumptions the pitch hasn't priced yet. 10% of revenue goes to postpartum depression research.</p>
+        <p class="fine" style="margin-top:10px">Sponsor money: the box has 4 side ads (~$1.50 each), 2 top ads (~$2 each) and a stick-pack ad (~$4), about $14 a box when every spot sells; plan on ~$10.50 at 75% sold. Costs assume quarterly shipping. All planning estimates; real quotes will replace them. 10% of revenue goes to postpartum depression research.</p>
       </div>
       <div class="card pad">
         <div class="bars">
@@ -480,7 +480,7 @@ const cheap = {
     <p class="fine" style="margin-top:18px">Honest caveat: sponsor revenue per box is our least-tested number. It depends on signing sponsors and renewing them. We'll update this page as real quotes come in.</p>
   </section>`,
   mount(el) {
-    const COST = { cogs: 5.5, ship: 4, cac: 5 };   // fixed planning estimates; only the two payers move
+    const COST = { cogs: 7.6, ship: 4.85, cac: 5 };   // fixed planning estimates; only the two payers move
     const v = (k) => (k in COST ? COST[k] : +el.querySelector("#s-" + k).value);
     const seg = (parts, max) => parts.map(([val, c, t]) => `<i style="flex-grow:${Math.max(val, 0.0001)};background:${c}" title="${t}: ${money(val)}">${val / max > 0.12 ? t : ""}</i>`).join("") + `<i style="flex-grow:${Math.max(0.0001, max - parts.reduce((s, p) => s + p[0], 0))};background:transparent"></i>`;
     const update = () => {
