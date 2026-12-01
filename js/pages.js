@@ -1,5 +1,5 @@
 // Page content and behavior. Each page: { title, html(), mount(el, ui) -> cleanup }
-import { CarryScene, drawSponsorFront } from "./scene.js";
+import { CarryScene } from "./scene.js";
 import { PLANS, FLAVORS, add, totals, getCart, placeOrder, money, FREE_SHIP } from "./store.js";
 
 const I = {
@@ -152,7 +152,7 @@ const shop = {
   </div>
   <section class="wrap">
     <div class="grid3">
-      ${[["box", "A box that pays for itself", "Sponsor ads on the outside keep the price at about $15 a month."], ["shield", "Screened sponsors", "No formula, alcohol, gambling or payday lenders. Ever."], ["qr", "Offers inside the lid", "A QR code with sponsor deals for new parents. We never sell your data."]].map(([k, h, p], i) => `<div class="card pad rv d${i + 1} tilt"><div class="ico" style="width:54px;height:54px;border-radius:16px;background:var(--grad);display:grid;place-items:center;margin-bottom:14px">${icon(k)}</div><h3>${h}</h3><p class="muted" style="margin-top:8px">${p}</p></div>`).join("")}
+      ${[["box", "A box that pays for itself", "Sponsor ads on the outside keep the price at about $15 a month."], ["shield", "Screened sponsors", "No formula, alcohol, gambling or payday lenders. Ever."], ["qr", "Small ads, outside only", "Six small sponsor spots on the box plus the stick packs. Sponsors never get your data."]].map(([k, h, p], i) => `<div class="card pad rv d${i + 1} tilt"><div class="ico" style="width:54px;height:54px;border-radius:16px;background:var(--grad);display:grid;place-items:center;margin-bottom:14px">${icon(k)}</div><h3>${h}</h3><p class="muted" style="margin-top:8px">${p}</p></div>`).join("")}
     </div>
   </section>`,
   mount(el, ui) {
@@ -191,7 +191,7 @@ const checkout = {
         <div class="two">${field("city", "City", "text", "autocomplete=\"address-level2\"")}${field("zip", "ZIP code", "text", "inputmode=\"numeric\" maxlength=\"5\" autocomplete=\"postal-code\"")}</div>
         <div class="field"><label for="due">Due date (optional)</label><input id="due" name="due" type="month" /><span class="muted" style="font-size:12.5px">Only used to time reminders in this demo. It never goes to sponsors.</span></div>
         <label class="check"><input type="checkbox" id="ack" /> <span>I'll ask my provider about carry, especially if I take another prenatal vitamin.</span></label>
-        <label class="check"><input type="checkbox" id="offers" checked /> <span>Show me sponsor offers inside the box lid. (You can say no and still get the same price.)</span></label>
+        <label class="check"><input type="checkbox" id="offers" /> <span>Email me occasional offers from carry\'s sponsors. (Optional: you get the same price either way.)</span></label>
         <div class="pay-demo" style="margin:18px 0">${icon("shield", "#6B7299", 20)} <b>Payment:</b> this is a class demo, so there's no payment step and nothing is charged. At launch, payment would go through a hosted checkout (for example, Stripe), never through this page.</div>
         <button class="btn btn-primary" style="width:100%" id="placeBtn">Place demo order · ${money(t.total)}</button>
       </form>
@@ -380,23 +380,24 @@ const sponsors = {
   <section class="wrap" style="padding-top:0">
     ${kick("Placements")}
     <div class="placements">
-      ${[["box", "Front box panel", "The whole front of the box. Seen every time she opens it.", "front"], ["stick", "Stick-pack ads", "30 sticks a month, one opened every morning.", "front"], ["qr", "Inside-lid QR", "A scannable offer: registry discounts, samples, first-order deals.", "back"], ["gift", "In-box samples", "Your product's sample packed inside the box.", "back"]]
-        .map(([k, h, p, face], i) => `<div class="card placement rv d${i + 1} ${i === 0 ? "on" : ""}" data-face="${face}"><div class="ico">${icon(k)}</div><h3>${h}</h3><p class="muted" style="margin-top:8px">${p}</p></div>`).join("")}
+      ${[["box", "Side ads · 4 spots", "3 × 2 in, two on each long side of the box. On the counter all month.", "sideA", "about $1.50 a box"], ["gift", "Top ads · 2 spots", "3 × 1.5 in on the lid, seen every time she opens the box.", "top", "about $2 a box"], ["stick", "Stick-pack ads", "One sponsor across all 30 sticks, one opened every morning.", "sideB", "about $4 a box"], ["shield", "carry ends", "carry branding on the front end and Supplement Facts on the back. Not for sale.", "front", "not sold"]]
+        .map(([k, h, p, face, price], i) => `<div class="card placement rv d${i + 1} ${i === 0 ? "on" : ""}" data-face="${face}"><div class="ico">${icon(k)}</div><h3>${h}</h3><p class="muted" style="margin-top:8px">${p}</p><p style="margin-top:10px;font-weight:700;color:var(--rose-d)">${price}${price === "not sold" ? "" : " " + est}</p></div>`).join("")}
     </div>
-    <p class="fine" style="margin-top:12px">Planned sponsor revenue is about $20–22 per box ${est}. No sponsor has signed yet; brands shown on our boxes (Nestwell, Bloom Registry, Little Stroll) are fictional samples.</p>
+    <p class="fine" style="margin-top:12px">The box is 6.5 × 4.34 × 3.16 in: 6 box ads plus the stick packs. Sold in runs of 1,000 boxes; a fully sold box carries about $14 of sponsorship ${est}. No sponsor has signed yet; every brand shown on our boxes is a fictional sample.</p>
   </section>
   <section class="wrap" id="builder">
     ${kick("Try it")}
     <h2 class="rv">Design your box in 3D.</h2>
     <div class="builder">
       <div class="card pad">
-        <div class="field"><label for="b-brand">Brand name</label><input id="b-brand" value="Nestwell" maxlength="24" /></div>
-        <div class="field"><label for="b-head">Headline</label><input id="b-head" value="Room to grow." maxlength="48" /></div>
-        <div class="field"><label for="b-sub">One line of copy</label><input id="b-sub" value="Nursery furniture built to go from crib to big-kid bed." maxlength="90" /></div>
-        <div class="field"><label>Colors</label><div class="color-row">${PALETTES.map((p, i) => `<button data-pal="${i}" class="${i === 0 ? "on" : ""}" style="background:linear-gradient(135deg,${p.bg} 50%,${p.accent} 50%)" aria-label="Palette ${i + 1}"></button>`).join("")}</div></div>
+        <div class="field"><label for="b-brand">Brand name</label><input id="b-brand" value="Nestwell" maxlength="20" /></div>
+        <div class="field"><label for="b-head">Headline</label><input id="b-head" value="Room to grow." maxlength="30" /></div>
+        <div class="field"><label for="b-sub">One line of copy</label><input id="b-sub" value="Cribs that become big-kid beds." maxlength="44" /></div>
+        <div class="field"><label>Colors</label><div class="color-row">${PALETTES.map((p, i) => `<button data-pal="${i}" class="${i === 1 ? "on" : ""}" style="background:linear-gradient(135deg,${p.bg} 50%,${p.accent} 50%)" aria-label="Palette ${i + 1}"></button>`).join("")}</div></div>
         <div class="field"><label>Logo (optional)</label><label class="upload">${icon("spark", "#6B7299", 20)}<span id="upName">Upload a PNG or SVG. It stays on your computer.</span><input type="file" id="b-logo" accept="image/png,image/svg+xml,image/jpeg" hidden /></label></div>
-        <div class="row" style="margin-top:6px"><button class="btn btn-ghost" id="spinFront">Show front</button><button class="btn btn-ghost" id="spinBack">Show back</button></div>
-        <p class="fine" style="margin-top:12px">The carry strip at the bottom stays on every box: the FDA requires the product name and net quantity on the front panel.</p>
+        <div class="field"><label>Ad spot</label><div class="topic" id="b-slot" style="margin:0"><button type="button" class="on" data-slot="sideA">Side ad · 3 × 2 in</button><button type="button" data-slot="top">Top ad · 3 × 1.5 in</button></div></div>
+        <div class="row" style="margin-top:6px"><button class="btn btn-ghost" id="viewSide">Show side</button><button class="btn btn-ghost" id="viewTop">Show top</button><button class="btn btn-ghost" id="viewFront">Show carry end</button></div>
+        <p class="fine" style="margin-top:12px">carry branding stays on the front end and Supplement Facts on the back end of every box: the FDA requires the product name and net quantity on the front panel.</p>
       </div>
       ${stage("sponsorStage", "Drag to turn · your ad updates live")}
     </div>
@@ -417,22 +418,19 @@ const sponsors = {
   </section>`,
   mount(el) {
     const scene = mountScene(el, "sponsorStage", { mode: "sponsor" });
-    const cv = document.createElement("canvas"); let pal = 0, logo = null, pending = 0;
-    const redraw = async () => {
-      const id = ++pending;
-      await drawSponsorFront(cv, { ...PALETTES[pal], brand: el.querySelector("#b-brand").value, headline: el.querySelector("#b-head").value, sub: el.querySelector("#b-sub").value, logo });
-      if (id === pending) scene?.setFront(cv);
-    };
-    ["#b-brand", "#b-head", "#b-sub"].forEach((s) => el.querySelector(s).addEventListener("input", () => { redraw(); scene?.spinTo(Math.round(scene.yaw / (Math.PI * 2)) * Math.PI * 2 - 0.3); }));
+    let pal = 1, logo = null, slot = "sideA";
+    const ICONS = ["stroll", "crib", "moon", "list", "car", "heart"];
+    const redraw = () => scene?.setAd(slot, 0, { ...PALETTES[pal], icon: ICONS[pal], brand: el.querySelector("#b-brand").value, headline: el.querySelector("#b-head").value, sub: el.querySelector("#b-sub").value, logo });
+    ["#b-brand", "#b-head", "#b-sub"].forEach((s) => el.querySelector(s).addEventListener("input", () => { redraw(); scene?.view(slot); }));
+    el.querySelectorAll("[data-slot]").forEach((b) => b.onclick = () => { slot = b.dataset.slot; el.querySelectorAll("[data-slot]").forEach((x) => x.classList.toggle("on", x === b)); redraw(); scene?.view(slot); });
     el.querySelectorAll("[data-pal]").forEach((b) => b.onclick = () => { pal = +b.dataset.pal; el.querySelectorAll("[data-pal]").forEach((x) => x.classList.toggle("on", x === b)); redraw(); });
     el.querySelector("#b-logo").onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
       const img = new Image(); img.onload = () => { logo = img; redraw(); }; img.src = URL.createObjectURL(f);
       el.querySelector("#upName").textContent = f.name;
     };
-    const face = (back) => scene?.spinTo(Math.round(scene.yaw / (Math.PI * 2)) * Math.PI * 2 + (back ? Math.PI : 0) - 0.3);
-    el.querySelector("#spinFront").onclick = () => face(false); el.querySelector("#spinBack").onclick = () => face(true);
-    el.querySelectorAll(".placement").forEach((p) => p.onclick = () => { el.querySelectorAll(".placement").forEach((x) => x.classList.toggle("on", x === p)); el.querySelector("#builder").scrollIntoView({ behavior: "smooth" }); face(p.dataset.face === "back"); });
+    el.querySelector("#viewSide").onclick = () => scene?.view("sideA"); el.querySelector("#viewTop").onclick = () => scene?.view("top"); el.querySelector("#viewFront").onclick = () => scene?.view("front");
+    el.querySelectorAll(".placement").forEach((p) => p.onclick = () => { el.querySelectorAll(".placement").forEach((x) => x.classList.toggle("on", x === p)); el.querySelector("#builder").scrollIntoView({ behavior: "smooth" }); scene?.view(p.dataset.face); });
     redraw();
     return () => scene?.destroy();
   },
